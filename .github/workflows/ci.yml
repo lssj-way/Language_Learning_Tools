@@ -1,0 +1,32 @@
+# CI is manual-only for now (workflow_dispatch) so that no Actions minutes are
+# consumed without the owner's decision. Add `pull_request:` / `push:` triggers
+# to run it automatically.
+name: CI
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: System packages
+        run: sudo apt-get update && sudo apt-get install -y espeak-ng ffmpeg
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Backend
+        working-directory: backend
+        run: uv sync && uv run ruff check app tests alembic && uv run pytest
+      - name: Frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run typecheck
+          npm test
+          npm run build
+          npm run e2e

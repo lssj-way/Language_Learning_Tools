@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+# Data (local DB, generated audio)
+backend/data/
+# Env / secrets
+.env
+.env.*
+!.env.example
+# Node
+node_modules/
+frontend/dist/
+frontend/dev-dist/
+frontend/test-results/
+frontend/playwright-report/
+*.log
+.DS_Store
