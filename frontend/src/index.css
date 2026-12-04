@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-reading: "Iowan Old Style", "Charter", "Noto Serif", "Hiragino Mincho ProN", "Noto Serif JP", Georgia, serif;
+  --color-accent-50: #f0fdfa;
+  --color-accent-100: #ccfbf1;
+  --color-accent-200: #99f6e4;
+  --color-accent-300: #5eead4;
+  --color-accent-500: #14b8a6;
+  --color-accent-600: #0d9488;
+  --color-accent-700: #0f766e;
+  --color-accent-800: #115e59;
+  --color-accent-900: #134e4a;
+}
+
+:root {
+  --reader-scale: 1;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  @apply bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100;
+}
+
+body {
+  font-family: var(--font-sans);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.reader {
+  font-family: var(--font-reading);
+  font-size: calc(1.125rem * var(--reader-scale));
+  line-height: 1.95;
+}
+
+.tok {
+  @apply cursor-pointer rounded-sm transition-colors;
+  padding: 0.05em 0.02em;
+  touch-action: manipulation;
+}
+.tok:hover {
+  @apply bg-accent-100 dark:bg-accent-900/60;
+}
+.tok:focus-visible {
+  @apply outline-2 outline-offset-1 outline-accent-500;
+}
+.tok-term {
+  text-decoration: underline dotted;
+  text-decoration-color: var(--color-accent-500);
+  text-underline-offset: 0.25em;
+}
+.tok-protected {
+  @apply font-mono text-[0.85em] text-stone-500 dark:text-stone-400;
+}
+.tok-selected {
+  @apply bg-amber-200 text-stone-950 dark:bg-amber-500/80 dark:text-stone-950;
+}
+
+.card {
+  @apply rounded-2xl border border-stone-200 bg-white shadow-sm dark:border-stone-800 dark:bg-stone-900;
+}
+@utility btn {
+  @apply inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+.btn-primary {
+  @apply btn bg-accent-700 text-white hover:bg-accent-800 dark:bg-accent-600 dark:hover:bg-accent-700;
+}
+.btn-ghost {
+  @apply btn border border-stone-300 bg-white text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800;
+}
+.btn-icon {
+  @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-stone-600 hover:bg-stone-200 dark:text-stone-300 dark:hover:bg-stone-800;
+}
+.input {
+  @apply w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 placeholder:text-stone-400 focus:border-accent-500 focus:ring-2 focus:ring-accent-200 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:focus:ring-accent-800;
+}
+.label {
+  @apply mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300;
+}
+.chip {
+  @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium;
+}

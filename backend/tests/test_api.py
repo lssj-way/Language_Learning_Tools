@@ -216,3 +216,10 @@ def test_voices_endpoint(client):
     v = client.get("/api/tts/voices").json()
     if v["provider"]:
         assert set(v["voices"]) == {"en", "de", "it", "ja"}
+
+
+def test_mock_phrasal_verb_lookup(client):
+    r = client.post("/api/analyze", json={"context": "Singers often look up their data.", "lang": "en",
+                                          "start": 14, "end": 21})
+    a = r.json()["analysis"]
+    assert a["lemma"] == "look up" and a["meanings"]["de"] == "nachschlagen" and a["is_multiword"]

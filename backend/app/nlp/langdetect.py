@@ -23,7 +23,9 @@ _STOPWORDS: dict[str, set[str]] = {
     "de": set(
         "der die das und ist nicht ein eine einer einem einen den dem des zu mit sich "
         "auf für von im ich du er sie es wir ihr sind war wird auch als an dass wie "
-        "aber oder noch nur bei nach so mein dein kein werden hat haben über"
+        "aber oder noch nur bei nach so mein dein kein werden hat haben über meine "
+        "meinen meiner deine dir dich mir mich uns euch ihm ihn ihnen wenn denn doch "
+        "komm kommt zum zur vom ins durch wo"
         .split()
     ),
     "it": set(
@@ -35,8 +37,8 @@ _STOPWORDS: dict[str, set[str]] = {
 }
 
 _CHAR_HINTS: dict[str, re.Pattern[str]] = {
-    "de": re.compile(r"[äöüßÄÖÜ]|sch|\b\w+ung\b|\b\w+keit\b|\b\w+lich\b"),
-    "it": re.compile(r"[àèéìòù]|\b\w+zione\b|\b\w+mente\b|gli\b|\b\w+[aeio]\b(?=\s)"),
+    "de": re.compile(r"[äöüßÄÖÜ]|sch|\b\w+ung\b|\b\w+keit\b|\b\w+lich\b|\b\w{3,}en\b|ei"),
+    "it": re.compile(r"[àèéìòù]|\b\w+zione\b|\b\w+mente\b|gli\b|\b\w+(?:are|ere|ire|ato|ita|etto|etta)\b|zz|cch"),
     "en": re.compile(r"\bth\w*|\b\w+ing\b|\b\w+tion\b|\b\w+ly\b|'s\b"),
 }
 

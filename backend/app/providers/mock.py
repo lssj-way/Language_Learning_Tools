@@ -81,8 +81,15 @@ class MockWordAnalysisProvider(WordAnalysisProvider):
             if t.features.get("lemma_guess"):
                 notes.append("原形はルールによる推定です")
         else:
-            lemma, pos, gloss = sel, "PHRASE", {}
-            notes.append("複数語の表現です。モックでは句全体の意味を解析できません")
+            joined = " ".join((t.lemma or t.surface) for t in toks)
+            entry = lookup(req.lang, joined)
+            if entry:  # e.g. phrasal verb "looked up" -> "look up"
+                lemma, pos, gloss = joined, entry["pos"], entry["gloss"]
+                for k, v in (entry.get("features") or {}).items():
+                    grammar.append(GrammarFeature(name=k, value=str(v)))
+            else:
+                lemma, pos, gloss = sel, "PHRASE", {}
+                notes.append("複数語の表現です。モックでは句全体の意味を解析できません")
 
         known = bool(gloss)
         meanings = Meanings(**{k: gloss.get(k, "") for k in ("en", "de", "it", "ja")})

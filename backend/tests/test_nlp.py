@@ -91,3 +91,23 @@ def test_acronym_definition_detected():
     txt = "We used Large Eddy Simulation (LES) here."
     terms = extract_terms(txt, "en")
     assert terms[0].text == "Large Eddy Simulation" and terms[0].source == "acronym"
+
+
+def test_japanese_glossary_terms_without_boundaries():
+    txt = "論文では平均自由行程や声道という専門用語が出てきます。"
+    assert [t.text for t in extract_terms(txt, "ja")] == ["平均自由行程", "声道"]
+
+
+def test_detects_short_lyric_lines():
+    cases = {
+        "Leise flehen meine Lieder.": "de",
+        "Durch die Nacht zu dir": "de",
+        "Liebchen, komm zu mir!": "de",
+        "qual piuma al vento": "it",
+        "muta d'accento e di pensiero": "it",
+        "Il vento è forte.": "it",
+        "Singers often look up their formant data.": "en",
+        "The Boltzmann equation is solved with DSMC.": "en",
+    }
+    for text, lang in cases.items():
+        assert detect_language(text).lang == lang, text

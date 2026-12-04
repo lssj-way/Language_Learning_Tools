@@ -33,7 +33,10 @@ def extract_terms(text: str, lang: str, base: int = 0) -> list[TermSpan]:
 
     entries = sorted((g for g in GLOSSARY if g["lang"] == lang), key=lambda g: -len(g["term"]))
     for g in entries:
-        pat = re.compile(r"(?<!\w)" + re.escape(g["term"]) + r"(?!\w)", re.IGNORECASE)
+        if lang == "ja":  # no word boundaries in Japanese script
+            pat = re.compile(re.escape(g["term"]))
+        else:
+            pat = re.compile(r"(?<!\w)" + re.escape(g["term"]) + r"(?!\w)", re.IGNORECASE)
         for m in pat.finditer(text):
             if any(taken[m.start() : m.end()]):
                 continue
