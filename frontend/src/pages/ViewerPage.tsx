@@ -63,8 +63,15 @@ export function ViewerPage() {
   if (docQ.isLoading) return <Spinner />;
   if (docQ.error || !doc) return <ErrorBox error={docQ.error ?? "教材が見つかりません"} />;
 
-  const onTokenTap = (s: Sentence, tokenIdx: number, extend: boolean) => {
+  const onTokenTap = (s: Sentence, tokenIdx: number, extend: boolean, el?: HTMLElement) => {
     const tok = s.tokens[tokenIdx];
+    // On phones the bottom sheet covers the lower part of the screen: keep the tapped word visible above it.
+    if (el && window.innerWidth < 1024) {
+      requestAnimationFrame(() => {
+        const top = el.getBoundingClientRect().top;
+        if (top > window.innerHeight * 0.3) window.scrollBy({ top: top - 140, behavior: "smooth" });
+      });
+    }
     const next = nextSelection(selection, s, tok, { extend: extend || phraseMode });
     setSelection(next);
     setPanel(
@@ -91,7 +98,7 @@ export function ViewerPage() {
     : false;
 
   return (
-    <div className={`lg:grid lg:gap-6 ${panel ? "lg:grid-cols-[minmax(0,1fr)_400px]" : ""}`}>
+    <div className={`lg:grid lg:gap-6 ${panel ? "pb-[62dvh] lg:grid-cols-[minmax(0,1fr)_400px] lg:pb-0" : ""}`}>
       <div className="min-w-0">
         <div className="mb-4">
           <Link to="/documents" className="text-sm text-accent-700 hover:underline dark:text-accent-300">
@@ -262,7 +269,7 @@ function SentenceRow({
   targetLang: Lang | null;
   parallel: boolean;
   selection: Selection | null;
-  onTokenTap: (s: Sentence, idx: number, extend: boolean) => void;
+  onTokenTap: (s: Sentence, idx: number, extend: boolean, el?: HTMLElement) => void;
   onTranslatedWordTap: (lang: Lang, text: string, start: number, end: number) => void;
 }) {
   const tr = targetLang ? s.translations[targetLang] : undefined;
@@ -319,7 +326,7 @@ function OriginalTokens({
 }: {
   s: Sentence;
   selection: Selection | null;
-  onTokenTap: (s: Sentence, idx: number, extend: boolean) => void;
+  onTokenTap: (s: Sentence, idx: number, extend: boolean, el?: HTMLElement) => void;
 }) {
   const parts: React.ReactNode[] = [];
   let cursor = s.char_start;
@@ -337,11 +344,11 @@ function OriginalTokens({
           tabIndex={0}
           data-token={t.surface}
           className={`tok ${inTerm ? "tok-term" : ""} ${t.kind === "protected" || t.kind === "symbol" ? "tok-protected" : ""} ${selected ? "tok-selected" : ""}`}
-          onClick={(e) => onTokenTap(s, i, e.shiftKey)}
+          onClick={(e) => onTokenTap(s, i, e.shiftKey, e.currentTarget)}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              onTokenTap(s, i, e.shiftKey);
+              onTokenTap(s, i, e.shiftKey, e.currentTarget);
             }
           }}
           title={t.lemma && t.lemma !== t.surface ? t.lemma : undefined}
