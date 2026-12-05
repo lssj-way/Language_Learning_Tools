@@ -38,8 +38,8 @@ class EspeakTTS(TTSProvider):
         out = []
         for vid, vname in DEFAULT_VOICES.get(lang, []):
             for suffix, label in VARIANTS:
-                out.append(Voice(id=vid + suffix, name=f"{vname} — {label}", lang=lang,
-                                 gender="female" if "f" in suffix else "male"))
+                out.append(Voice(id=vid + suffix, name=f"eSpeak（機械的） — {vname} — {label}", lang=lang,
+                                 gender="female" if "f" in suffix else "male", engine=self.id))
         return out
 
     def _prepare(self, text: str, lang: str) -> str:

@@ -29,16 +29,18 @@ def _out(a: AudioAsset, cached: bool = False) -> AudioAssetOut:
 def voices() -> dict:
     tts = get_tts_provider()
     if tts is None:
-        return {"provider": None, "can_generate_files": False, "voices": {}}
-    return {"provider": tts.id, "can_generate_files": tts.can_generate_files,
-            "voices": {lang: [v.model_dump() for v in tts.voices(lang)] for lang in LANGS}}
+        return {"provider": None, "can_generate_files": False, "voices": {}, "default_engine": {}}
+    voices = {lang: [v.model_dump() for v in tts.voices(lang)] for lang in LANGS}
+    return {"provider": tts.id, "can_generate_files": tts.can_generate_files, "voices": voices,
+            "default_engine": {lang: (vs[0]["engine"] if vs else None) for lang, vs in voices.items()}}
 
 
 @router.post("/tts", response_model=AudioAssetOut)
 def tts(req: TTSRequest, db: Session = Depends(get_session)) -> AudioAssetOut:
     provider = get_tts_provider()
     if provider is None:
-        raise HTTPException(503, "サーバーTTSが設定されていません（espeak-ng 未インストール）。"
+        raise HTTPException(503, "サーバーTTSが設定されていません"
+                                 "（Piper の音声モデル・macOS の say・espeak-ng のいずれもありません）。"
                                  "ブラウザ音声での再生のみ利用できます。")
     try:
         asset, cached = synthesize(db, provider, req)

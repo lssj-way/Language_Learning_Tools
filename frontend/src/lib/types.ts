@@ -106,7 +106,14 @@ export interface SystemStatus {
     analysis_provider: string;
     is_mock: boolean;
   };
-  tts: { provider: string | null; can_generate_files: boolean; ffmpeg: boolean; formats: string[] };
+  tts: {
+    provider: string | null;
+    can_generate_files: boolean;
+    /** engine used by default for each language (piper / macos-say / espeak-ng) */
+    engines?: Partial<Record<Lang, string | null>>;
+    ffmpeg: boolean;
+    formats: string[];
+  };
   languages: Lang[];
   database: string;
 }
@@ -116,12 +123,14 @@ export interface Voice {
   name: string;
   lang: Lang;
   gender?: string | null;
+  engine?: string | null;
 }
 
 export interface VoicesResponse {
   provider: string | null;
   can_generate_files: boolean;
   voices: Partial<Record<Lang, Voice[]>>;
+  default_engine?: Partial<Record<Lang, string | null>>;
 }
 
 export interface AudioAsset {

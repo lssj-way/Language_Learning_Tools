@@ -5,10 +5,16 @@ import shutil
 from fastapi import APIRouter
 
 from ..config import get_settings
+from ..providers.base import LANGS
 from ..providers.registry import get_analysis_provider, get_translation_provider, resolve_llm_kind
 from ..tts.registry import get_tts_provider
 
 router = APIRouter(prefix="/api", tags=["system"])
+
+
+def _default_engine(tts, lang: str) -> str | None:
+    voices = tts.voices(lang)
+    return voices[0].engine if voices else None
 
 
 @router.get("/health")
@@ -33,6 +39,8 @@ def status() -> dict:
         "tts": {
             "provider": tts.id if tts else None,
             "can_generate_files": bool(tts and tts.can_generate_files),
+            # engine used by default for each language (the first voice in /api/tts/voices)
+            "engines": {lang: _default_engine(tts, lang) for lang in LANGS} if tts else {},
             "ffmpeg": shutil.which(s.ffmpeg_binary) is not None,
             "formats": (["wav", "mp3"] if shutil.which(s.ffmpeg_binary) else ["wav"]) if tts else [],
         },

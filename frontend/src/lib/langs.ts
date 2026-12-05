@@ -11,6 +11,14 @@ export const LANG_LABEL: Record<Lang, string> = {
 
 export const LANG_SHORT: Record<Lang, string> = { en: "EN", de: "DE", it: "IT", ja: "JA" };
 
+/** Server TTS engines, from most to least natural */
+export const ENGINE_LABEL: Record<string, string> = {
+  piper: "Piper（自然）",
+  "macos-say": "macOS 音声",
+  "espeak-ng": "eSpeak（機械的）",
+};
+export const engineLabel = (id?: string | null) => (id ? (ENGINE_LABEL[id] ?? id) : "なし");
+
 /** BCP-47 tags for browser speech synthesis */
 export const LANG_BCP47: Record<Lang, string> = { en: "en-US", de: "de-DE", it: "it-IT", ja: "ja-JP" };
 
