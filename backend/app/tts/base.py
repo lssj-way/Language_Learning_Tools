@@ -17,6 +17,7 @@ class Voice(BaseModel):
     name: str
     lang: str
     gender: str | None = None
+    engine: str | None = None  # which engine renders this voice (piper / macos-say / espeak-ng)
 
 
 class TTSProvider(ABC):
@@ -32,6 +33,10 @@ class TTSProvider(ABC):
     @abstractmethod
     def synthesize_wav(self, text: str, lang: str, voice: str | None, speed: float) -> bytes:
         """Synthesize a whole utterance (sentence or paragraph) as WAV bytes."""
+
+    def engine_id(self, voice: str) -> str:
+        """Engine that actually renders `voice` (stored on the asset and used in the cache key)."""
+        return self.id
 
     def ipa(self, text: str, lang: str) -> str | None:  # optional capability
         return None

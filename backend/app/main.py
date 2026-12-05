@@ -9,16 +9,21 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.orm import Session
 
 from .api import analysis, audio, documents, system, vocab
 from .config import get_settings
 from .db import get_engine
 from .migrate import upgrade_db
+from .services.audio import repair_audio_durations
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    upgrade_db(get_engine())
+    engine = get_engine()
+    upgrade_db(engine)
+    with Session(engine) as db:
+        repair_audio_durations(db)
     yield
 
 

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ErrorBox, LangChip, Spinner } from "../components/Badges";
 import { Icon } from "../components/Icon";
 import { api } from "../lib/api";
-import { LANG_LABEL, LANGS } from "../lib/langs";
+import { engineLabel, LANG_LABEL, LANGS } from "../lib/langs";
 import { useSettings } from "../lib/settings";
 import { downloadAsset, downloadBlob, synthesizeOnServer } from "../lib/speech";
 import type { Lang } from "../lib/types";
@@ -49,6 +49,16 @@ export function AudioPage() {
           <strong>サーバーTTS（ファイル生成）:</strong>{" "}
           {serverTTS ? `${status!.tts.provider} — ${status!.tts.formats.map((f) => f.toUpperCase()).join(" / ")} で保存できます` : "未設定（音声ファイルは作れません）"}
         </p>
+        {serverTTS && status!.tts.engines && (
+          <p data-testid="tts-engines">
+            言語ごとの既定エンジン: {LANGS.map((l) => `${LANG_LABEL[l]} ${engineLabel(status!.tts.engines?.[l])}`).join(" / ")}
+          </p>
+        )}
+        {serverTTS && LANGS.some((l) => status!.tts.engines?.[l] === "espeak-ng") && (
+          <p className="text-amber-700 dark:text-amber-300">
+            eSpeak は機械的な声です。<code>scripts/setup_piper.sh</code> で Piper の音声（英・独・伊）を入れるか、Mac の「システム設定 &gt; アクセシビリティ &gt; 読み上げコンテンツ」で日本語などの高品質音声を追加すると自然になります。
+          </p>
+        )}
         <p className="text-stone-500">
           ブラウザ音声合成は再生専用で、ファイルとしては保存されません。生成した音声はサーバーにキャッシュされ、同じ条件では再利用されます。
         </p>

@@ -68,3 +68,16 @@ languages the learner never looks at.
 ## ADR-012 CI is manual-only
 `.github/workflows/ci.yml` runs on `workflow_dispatch` only, so no GitHub Actions minutes are used
 without the owner's decision.
+
+## ADR-013 Natural local TTS: Piper + macOS voices, routed per language
+espeak-ng (ADR-007) sounds robotic. We add two free, local engines and pick, per language, the first
+installed one in `MLP_TTS_ENGINES` (default `piper,say,espeak`):
+* **Piper** (neural VITS on ONNX Runtime; `piper-tts` is a regular dependency, voices are downloaded
+  by `scripts/setup_piper.sh`) for English, German and Italian. Note: `piper-tts` is GPL-3.0; fine for
+  this personal tool, revisit before distributing the app.
+* **macOS `say`** for Japanese (Kyoko/Otoya, and the free Enhanced/Premium voices) and as a second
+  choice for the others. No official Japanese Piper voice was confirmed.
+* espeak-ng stays as fallback and remains the IPA source.
+Voice ids are namespaced `<engine>:<voice>`; the cache key and `AudioAsset.provider` use the engine
+that actually rendered the clip. All engines produce WAV, which is header-normalized before saving
+(fixes the ~48,696 s duration from espeak-ng's piped WAV) and converted to MP3 by FFmpeg.

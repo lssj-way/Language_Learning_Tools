@@ -16,14 +16,17 @@
 
 ## クイックスタート
 
-必要なもの: Python 3.11+ と [uv](https://docs.astral.sh/uv/)、Node.js 22+、（任意）`espeak-ng` と `ffmpeg`
+必要なもの: Python 3.11+ と [uv](https://docs.astral.sh/uv/)、Node.js 22+、（任意）`ffmpeg` と `espeak-ng`
 
 ```bash
 # 1. 依存関係
 make setup                     # = (cd backend && uv sync) && (cd frontend && npm install)
 
-# 2. 音声ファイル生成を使う場合（任意）
-#    macOS:  brew install espeak-ng ffmpeg
+# 2. 自然な読み上げ音声（任意・無料・ローカル）
+make voices                    # Piper のニューラル音声（英・独・伊）をダウンロード
+#    日本語は Mac の「Kyoko」「Otoya」を自動で使用（下の「読み上げエンジン」参照）
+#    MP3 保存と予備エンジン:
+#    macOS:  brew install ffmpeg espeak-ng
 #    Ubuntu: sudo apt-get install espeak-ng ffmpeg
 #    Windows: winget install eSpeak-NG.eSpeak-NG Gyan.FFmpeg
 
@@ -59,9 +62,22 @@ make serve                     # http://127.0.0.1:8000
 | `MLP_ANTHROPIC_EFFORT` | 推論の深さ (`low`〜`max`) | `low` |
 | `MLP_OPENAI_COMPAT_BASE_URL` | Ollama / LM Studio などローカル LLM の URL（例 `http://localhost:11434/v1`） | なし |
 | `MLP_OPENAI_COMPAT_MODEL` | ローカル LLM のモデル名 | `llama3.1` |
-| `MLP_TTS_PROVIDER` | `auto`（espeak-ng があれば使用）/ `espeak` / `none` | `auto` |
+| `MLP_TTS_PROVIDER` | `auto`（言語ごとに下の優先順で選択）/ `piper` / `say` / `espeak` / `none` | `auto` |
+| `MLP_TTS_ENGINES` | `auto` の優先順 | `piper,say,espeak` |
+| `MLP_PIPER_VOICES_DIR` | Piper 音声モデル（`*.onnx` + `*.onnx.json`）の置き場所 | `backend/data/piper-voices` |
 | `MLP_DATA_DIR` | SQLite と音声ファイルの保存先 | `backend/data` |
 | `MLP_DATABASE_URL` | 別の DB を使う場合（将来 PostgreSQL） | SQLite |
+
+### 読み上げエンジン（すべて無料・ローカル）
+
+| エンジン | 対応 | 音質 | 準備 |
+|---|---|---|---|
+| **Piper**（ニューラル） | 英・独・伊 | なめらかで自然 | `make voices`（約60MB/音声）。バックエンドを再起動 |
+| **macOS の音声**（`say`） | 英・独・伊・日 | 自然。「拡張」「プレミアム」音声はさらに高品質 | Mac なら設定不要。高品質音声は「システム設定 › アクセシビリティ › 読み上げコンテンツ › システムの声 › 声を管理」から無料で追加 |
+| eSpeak NG | 英・独・伊・日 | 機械的（予備） | `brew install espeak-ng`。IPA 表示にも使用 |
+
+言語ごとに、インストールされている中で最も自然なエンジンが自動で選ばれます（例: 英独伊=Piper、日本語=macOS の Kyoko）。
+設定画面の「サーバー話者」で、言語ごとに別のエンジン・声を選ぶこともできます。どのエンジンでも MP3 / WAV 保存・キャッシュ・ZIP 出力が使えます。
 
 `auto` の場合の優先順: `ANTHROPIC_API_KEY` → `MLP_OPENAI_COMPAT_BASE_URL` → モック。
 現在の状態は画面の「設定」または `GET /api/system/status` で確認できます。
@@ -93,7 +109,7 @@ make test        # = ./scripts/test.sh（ruff + pytest + tsc + vitest + playwrig
 backend/    FastAPI + SQLAlchemy + Alembic（Python）
   app/nlp/        言語判定・文分割・形態素解析・専門用語抽出・内蔵辞書
   app/providers/  翻訳/単語解析 Provider（mock / Anthropic / OpenAI互換ローカルLLM）
-  app/tts/        TTS Provider（espeak-ng）
+  app/tts/        TTS Provider（Piper / macOS say / espeak-ng と言語別の振り分け）
   app/services/   文書取り込み、解析キャッシュ、音声生成、単語帳、SM-2
 frontend/   React + TypeScript + Vite + Tailwind CSS + TanStack Query + PWA
   src/pages/      ホーム、教材一覧、新規教材、文章ビュワー、単語帳、復習、音声管理、設定

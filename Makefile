@@ -1,7 +1,10 @@
-.PHONY: setup dev test backend frontend build serve
+.PHONY: setup voices dev test backend frontend build serve
 setup:
 	cd backend && uv sync
 	cd frontend && npm install
+# Natural (neural) voices for English/German/Italian
+voices:
+	./scripts/setup_piper.sh
 dev:
 	./scripts/dev.sh
 test:

@@ -48,7 +48,11 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 120.0
 
     # --- TTS ---------------------------------------------------------------
-    tts_provider: Literal["auto", "espeak", "none"] = "auto"
+    # auto: for each language use the first installed engine in `tts_engines`.
+    tts_provider: Literal["auto", "piper", "say", "espeak", "none"] = "auto"
+    tts_engines: str = "piper,say,espeak"  # preference order for "auto"
+    piper_voices_dir: Path | None = None  # default: <data_dir>/piper-voices
+    say_binary: str = "say"  # macOS only
     espeak_binary: str = "espeak-ng"
     ffmpeg_binary: str = "ffmpeg"
 
@@ -65,6 +69,10 @@ class Settings(BaseSettings):
         if self.database_url:
             return self.database_url
         return f"sqlite:///{(self.data_dir / 'mlp.db').as_posix()}"
+
+    @property
+    def resolved_piper_voices_dir(self) -> Path:
+        return self.piper_voices_dir or self.data_dir / "piper-voices"
 
     @property
     def audio_dir(self) -> Path:

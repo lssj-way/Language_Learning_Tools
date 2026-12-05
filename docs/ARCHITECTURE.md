@@ -15,7 +15,7 @@
 │ nlp/        langdetect · segmenter · tokenizer (MeCab for ja) · terms · lexicon       │
 │ providers/  base (interfaces + Pydantic output models) · mock · llm (Anthropic,       │
 │             OpenAI-compatible) · registry                                             │
-│ tts/        base · espeak · registry                                                  │
+│ tts/        base · piper · macos_say · espeak · multi (per-language route) · registry │
 │ models.py   SQLAlchemy ORM  ── Alembic migrations ── SQLite (→ PostgreSQL)            │
 └───────────────────────────────────────────────────────────────────────────────────────┘
 ```

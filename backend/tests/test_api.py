@@ -192,7 +192,7 @@ def test_delete_document_keeps_vocab_context(client):
 def test_tts_generate_cache_and_zip(client, fmt):
     st = client.get("/api/system/status").json()
     if not st["tts"]["provider"]:
-        pytest.skip("espeak-ng not installed")
+        pytest.skip("no server TTS engine installed")
     body = {"text": "Leise flehen meine Lieder.", "lang": "de", "format": fmt, "speed": 0.9}
     r = client.post("/api/tts", json=body)
     assert r.status_code == 200, r.text

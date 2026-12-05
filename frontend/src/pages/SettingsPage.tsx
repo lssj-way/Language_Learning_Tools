@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { MockBadge } from "../components/Badges";
 import { api } from "../lib/api";
-import { LANG_LABEL, LANGS } from "../lib/langs";
+import { engineLabel, LANG_LABEL, LANGS } from "../lib/langs";
 import { useSettings } from "../lib/settings";
 import { browserSpeechSupported, browserVoices, speakInBrowser } from "../lib/speech";
 import { useStatus } from "../lib/useStatus";
@@ -88,11 +88,15 @@ export function SettingsPage() {
                     onChange={(e) => set({ serverVoice: { ...s.serverVoice, [l]: e.target.value || undefined } })}
                     disabled={!voices.data?.provider}
                   >
-                    <option value="">既定</option>
-                    {voices.data?.voices[l]?.map((v) => (
-                      <option key={v.id} value={v.id}>
-                        {v.name}
-                      </option>
+                    <option value="">既定{voices.data?.default_engine?.[l] ? `（${engineLabel(voices.data.default_engine[l])}）` : ""}</option>
+                    {[...new Set((voices.data?.voices[l] ?? []).map((v) => v.engine ?? ""))].map((eng) => (
+                      <optgroup key={eng} label={engineLabel(eng || null)}>
+                        {voices.data!.voices[l]!.filter((v) => (v.engine ?? "") === eng).map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {v.name}
+                          </option>
+                        ))}
+                      </optgroup>
                     ))}
                   </select>
                 </td>
